@@ -1,4 +1,3 @@
-
 import os
 import json
 import time
@@ -17,7 +16,8 @@ app = FastAPI(title="BriefReady API")
 # CORS Configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:5173"],
+    allow_origins=["*"],
+    allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -32,8 +32,7 @@ class ClientMessage(BaseModel):
 api_key = os.getenv("GEMINI_API_KEY")
 
 if not api_key:
-    raise ValueError("GEMINI_API_KEY not found in .env file")
-
+    raise ValueError("GEMINI_API_KEY not found")
 
 client = genai.Client(
     api_key=api_key,
@@ -99,7 +98,9 @@ Return ONLY valid JSON:
 
         try:
             print(f"Gemini request: attempt {attempt + 1}")
+
             request_start = time.perf_counter()
+
             response = client.models.generate_content(
                 model="gemini-3.5-flash-lite",
                 contents=prompt,
@@ -108,7 +109,12 @@ Return ONLY valid JSON:
                     max_output_tokens=2048
                 )
             )
-            print(f"Gemini response time: {time.perf_counter() - request_start:.2f} seconds")
+
+            print(
+                f"Gemini response time: "
+                f"{time.perf_counter() - request_start:.2f} seconds"
+            )
+
             # Parse JSON Response
             result = json.loads(response.text)
 
